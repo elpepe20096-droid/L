@@ -14,6 +14,7 @@ const traducir = require('./traducir');
 const sticker = require('./sticker');
 const chiste = require('./chiste');
 const resumen = require('./resumen');
+const spam = require('./spam');
 const di = require('./di');
 const escribe = require('./escribe');
 const idgrupo = require('./idgrupo');
@@ -23,7 +24,7 @@ const espontaneo = require('./espontaneo');
 const comandos = new Map();
 for (const comando of [
     ping, ayuda, info, estado, dado, ia,
-    leer, imagen, cancion, traducir, sticker, chiste, resumen,
+    leer, imagen, cancion, traducir, sticker, chiste, resumen, spam,
     di, escribe, idgrupo, espontaneo,
     apagar
 ]) {

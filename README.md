@@ -34,6 +34,12 @@ reconexión automática y apagado seguro por etapas.
 - Si en el grupo nombran a L, responde con su IA, con humor y en el
   idioma de quien le escribió: "L, ¿qué opinas?", "oye L".
 - "L, mándame una imagen de un gato detective" — genera y manda la imagen.
+- "L envíale 67 veces 67 a Bianca" — L repite el texto esa cantidad
+  de veces mencionando a Bianca, en un solo mensaje. Cualquiera del
+  grupo puede pedirlo, pero solo funciona dentro del grupo y solo
+  con integrantes del grupo (nunca a gente de fuera ni por privado).
+  Tope: 100 repeticiones y 60 segundos de espera por persona entre
+  spams (ajustable en `src/config.js`, sección `spam`).
 - Manda una foto, PDF o audio con texto que nombre a L
   ("L, ¿qué dice aquí?") y L lo lee y responde.
 - L reacciona 😂 a mensajes muy graciosos y de vez en cuando
@@ -64,6 +70,11 @@ reconexión automática y apagado seguro por etapas.
   o crea un sticker de texto: `!sticker qué buena jugada`.
 - `!chiste` / `!chiste de programadores` — L cuenta un chiste.
 - `!resumen` — resume la conversación reciente del chat.
+- `!spam 67 67 @Bianca` — repite un texto mencionando a alguien del
+  grupo, en un solo mensaje. También en lenguaje natural:
+  "L envíale 67 veces 67 a Bianca" o "L spam 67 67 a Bianca".
+  Solo en el grupo y solo a integrantes; máximo 100 repeticiones y
+  60 segundos de espera por persona (configurable en `src/config.js`).
 - `!di <mensaje>` — **solo Felipe:** L escribe ese mensaje exacto en
   el grupo. Úsalo desde un chat privado con el número del bot.
 - `!escribe <tema>` — **solo Felipe:** L inventa un mensaje sobre el

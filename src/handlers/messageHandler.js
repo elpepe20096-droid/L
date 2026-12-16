@@ -6,6 +6,7 @@ const comandos = require('../commands');
 const { preguntar, analizarArchivo, recordar } = require('../ai');
 const { nombreDe, tamanoMB, quizasSticker, responderErrorIA } = require('../media');
 const { enviarImagenGenerada } = require('../commands/imagen');
+const { parsearOrdenSpam, ejecutarSpam } = require('../commands/spam');
 
 // Último comando por persona, para el anti-spam
 const ultimoUso = new Map();
@@ -95,6 +96,13 @@ async function manejarMensaje(client, msg, apagado) {
     if (!msg.fromMe && !texto.startsWith(config.prefijo) && NOMBRAN_A_L.test(texto)) {
         if (!puedeUsar(msg)) return;
         try {
+            // Orden de spam: "L envíale 67 veces 67 a Bianca".
+            // Cualquiera del grupo puede pedirlo; solo a integrantes.
+            const ordenSpam = parsearOrdenSpam(texto);
+            if (ordenSpam) {
+                await ejecutarSpam(client, msg, ordenSpam);
+                return;
+            }
             if (PIDE_IMAGEN.test(texto)) {
                 const descripcion = texto
                     .replace(NOMBRAN_A_L, ' ')

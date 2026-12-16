@@ -44,6 +44,16 @@ module.exports = {
     // Reacciones: L reacciona con 😂 a mensajes muy graciosos
     reaccionar: true,
 
+    // Spam con cariño (!spam / "L envíale 67 veces 67 a Bianca"):
+    // solo dentro del grupo y solo a integrantes del grupo, en un
+    // solo mensaje con mención. Topes para no abusar ni arriesgar
+    // el número ante WhatsApp.
+    spam: {
+        maxRepeticiones: 100,   // máximo de veces que repite el texto
+        enfriamientoMs: 60000,  // espera entre spams por persona (60s)
+        maxCaracteresTexto: 100 // largo máximo del texto a repetir
+    },
+
     // Grupo donde L escribe cuando Felipe se lo ordena (!di, !escribe).
     // Para saber el id: escribe !idgrupo dentro del grupo y pega aquí
     // lo que L responda. Ejemplo: '120363012345678901@g.us'
