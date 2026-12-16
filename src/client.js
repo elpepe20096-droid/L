@@ -19,7 +19,6 @@ function crearCliente() {
         // La nube gratuita es lenta: sin esto la espera de inicio
         // vence a los 30s ("Waiting failed: 30000ms exceeded").
         authTimeoutMs: 180000,
-        qrMaxRetries: 0,
         puppeteer: {
             headless: true,
             protocolTimeout: 180000,
@@ -56,8 +55,7 @@ function crearCliente() {
             try {
                 // WhatsApp rechaza pedir el código demasiado seguido
                 // o justo al salir el QR: esperar y pedir una vez.
-                await new Promise((r) => setTimeout(r, 5000));
-                const codigo = await client.requestPairingCode(numero, true);
+                const codigo = await client.requestPairingCode(numero);
                 logger.info('==================================================');
                 logger.info(`${config.nombre}: TU CÓDIGO DE VINCULACIÓN ES: ${codigo}`);
                 logger.info('En WhatsApp: Dispositivos vinculados -> Vincular');
