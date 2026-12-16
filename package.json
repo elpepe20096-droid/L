@@ -2,9 +2,9 @@
   "author": "Felipe",
   "dependencies": {
     "qrcode-terminal": "^0.12.0",
-    "whatsapp-web.js": "^1.26.0"
+    "whatsapp-web.js": "^1.34.8"
   },
-  "description": "L — Bot de WhatsApp con IA: conversa con humor en cualquier idioma, lee archivos, genera imágenes y canciones, traduce, hace stickers y más.",
+  "description": "L \u2014 Bot de WhatsApp con IA: conversa con humor en cualquier idioma, lee archivos, genera im\u00e1genes y canciones, traduce, hace stickers y m\u00e1s.",
   "engines": {
     "node": ">=18.0.0"
   },
@@ -23,7 +23,7 @@
     "pm2": "pm2 start ecosystem.config.js",
     "setup": "node setup.js"
   },
-  "version": "2.4.0",
+  "version": "2.4.1",
   "optionalDependencies": {
     "sharp": "^0.33.5"
   }

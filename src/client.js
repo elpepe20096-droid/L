@@ -18,7 +18,7 @@ function crearCliente() {
         authStrategy: new LocalAuth({ clientId: 'l-bot' }),
         // La nube gratuita es lenta: sin esto la espera de inicio
         // vence a los 30s ("Waiting failed: 30000ms exceeded").
-        authTimeoutMs: 180000,
+        authTimeoutMs: 900000,
         puppeteer: {
             headless: true,
             protocolTimeout: 180000,
