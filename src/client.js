@@ -54,15 +54,19 @@ function crearCliente() {
             && typeof client.requestPairingCode === 'function') {
             codigoPedido = true;
             try {
-                const codigo = await client.requestPairingCode(numero);
+                // WhatsApp rechaza pedir el código demasiado seguido
+                // o justo al salir el QR: esperar y pedir una vez.
+                await new Promise((r) => setTimeout(r, 5000));
+                const codigo = await client.requestPairingCode(numero, true);
                 logger.info('==================================================');
                 logger.info(`${config.nombre}: TU CÓDIGO DE VINCULACIÓN ES: ${codigo}`);
                 logger.info('En WhatsApp: Dispositivos vinculados -> Vincular');
                 logger.info('dispositivo -> Vincular con el número de teléfono.');
                 logger.info('==================================================');
             } catch (err) {
-                logger.warn(`${config.nombre}: no se pudo pedir el código de vinculación: ${err.message}`);
-                codigoPedido = false;
+                logger.warn(`${config.nombre}: no se pudo pedir el código de vinculación: ${err && err.message ? err.message : err}`);
+                // Reintentar recién en un QR posterior, no en cada ciclo.
+                setTimeout(() => { codigoPedido = false; }, 90000);
             }
         }
     });
