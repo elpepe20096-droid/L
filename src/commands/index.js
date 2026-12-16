@@ -14,12 +14,17 @@ const traducir = require('./traducir');
 const sticker = require('./sticker');
 const chiste = require('./chiste');
 const resumen = require('./resumen');
+const di = require('./di');
+const escribe = require('./escribe');
+const idgrupo = require('./idgrupo');
+const espontaneo = require('./espontaneo');
 
 /** Registro central de comandos: nombre -> comando. */
 const comandos = new Map();
 for (const comando of [
     ping, ayuda, info, estado, dado, ia,
     leer, imagen, cancion, traducir, sticker, chiste, resumen,
+    di, escribe, idgrupo, espontaneo,
     apagar
 ]) {
     comandos.set(comando.nombre, comando);

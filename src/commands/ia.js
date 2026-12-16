@@ -11,7 +11,7 @@ module.exports = {
     async ejecutar(client, msg, args) {
         const pregunta = args.join(' ').trim();
         if (!pregunta) {
-            await msg.reply(`Pregúntame algo. Ejemplo: ${config.prefijo}ia ¿cuál es la probabilidad de que llueva hoy?`);
+            await msg.reply(`Pregúntame algo. Ejemplo: ${config.prefijo}ia cuéntame algo gracioso del grupo`);
             return;
         }
 

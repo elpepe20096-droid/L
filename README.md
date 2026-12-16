@@ -1,7 +1,8 @@
 # L — Bot de WhatsApp con IA
 
 L es un bot de WhatsApp con cerebro de IA (Gemini, gratis): conversa
-con humor seco estilo L de Death Note, responde en el idioma en que
+como un amigo más del grupo — gracioso, natural, con Spanglish y
+memes — y responde en el idioma en que
 le escriban, lee archivos, genera y manda imágenes, crea canciones,
 traduce, hace stickers, cuenta chistes y resume la conversación.
 Además: permisos de dueño, anti-spam, registro de actividad,
@@ -37,6 +38,8 @@ reconexión automática y apagado seguro por etapas.
   ("L, ¿qué dice aquí?") y L lo lee y responde.
 - L reacciona 😂 a mensajes muy graciosos y de vez en cuando
   acompaña su respuesta con un sticker de la carpeta `stickers/`.
+- Y si Felipe se lo ordena (`!di`, `!escribe`), L escribe en el
+  grupo por su cuenta, no solo responde.
 
 ## Comandos
 
@@ -61,6 +64,16 @@ reconexión automática y apagado seguro por etapas.
   o crea un sticker de texto: `!sticker qué buena jugada`.
 - `!chiste` / `!chiste de programadores` — L cuenta un chiste.
 - `!resumen` — resume la conversación reciente del chat.
+- `!di <mensaje>` — **solo Felipe:** L escribe ese mensaje exacto en
+  el grupo. Úsalo desde un chat privado con el número del bot.
+- `!escribe <tema>` — **solo Felipe:** L inventa un mensaje sobre el
+  tema y lo escribe en el grupo.
+- `!idgrupo` — **solo Felipe:** muestra el id del chat; pégalo en
+  `src/config.js` (`grupoId`) para que `!di` y `!escribe` sepan a
+  qué grupo escribir.
+- `!espontaneo on/off` — **solo Felipe:** con `on`, L escribe solo en
+  el grupo de vez en cuando (cada varias horas, solo de día, como un
+  amigo más). Viene apagado.
 - `!apagar` — apaga a L de forma segura. **Solo el dueño.**
 
 También se apaga si el dueño le envía un archivo llamado `apagar.js`,
@@ -105,6 +118,7 @@ que L se quede encendido en el grupo.
 - `src/ai.js` — cerebro de IA: personalidad, memoria, archivos,
   imágenes, canciones, traducción, chistes y resúmenes.
 - `src/media.js` — descargar archivos, enviar media y stickers.
+- `src/espontaneo.js` — modo espontáneo: L escribe solo de vez en cuando.
 - `src/commands/` — un archivo por comando, fácil de agregar más.
 - `src/handlers/messageHandler.js` — permisos, anti-spam, respuestas
   cuando nombran a L, lectura de archivos y reacciones.

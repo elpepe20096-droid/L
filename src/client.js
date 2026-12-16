@@ -7,6 +7,7 @@ const config = require('./config');
 const logger = require('./logger');
 const GestorApagado = require('./handlers/shutdown');
 const { manejarMensaje } = require('./handlers/messageHandler');
+const espontaneo = require('./espontaneo');
 
 /**
  * Crea el cliente de WhatsApp de L y conecta todos sus eventos:
@@ -41,6 +42,7 @@ function crearCliente() {
 
     client.on('ready', () => {
         logger.info(`${config.nombre} conectado y listo. Prefijo de comandos: ${config.prefijo}`);
+        espontaneo.iniciar(client);
 
         if (config.apagadoAutomaticoAlAbrir) {
             logger.info(`${config.nombre}: apagado automático activado, se apaga en ${config.segundosAntesDeApagar} segundos.`);

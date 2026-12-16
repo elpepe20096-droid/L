@@ -44,6 +44,20 @@ module.exports = {
     // Reacciones: L reacciona con 😂 a mensajes muy graciosos
     reaccionar: true,
 
+    // Grupo donde L escribe cuando Felipe se lo ordena (!di, !escribe).
+    // Para saber el id: escribe !idgrupo dentro del grupo y pega aquí
+    // lo que L responda. Ejemplo: '120363012345678901@g.us'
+    grupoId: '',
+
+    // Modo espontáneo: si Felipe lo activa con !espontaneo on, L
+    // escribe solo en el grupo de vez en cuando (muy de vez en cuando).
+    espontaneo: {
+        activo: false,          // viene apagado; se enciende con !espontaneo on
+        cadaHoras: 4,           // mínimo de horas entre mensajes espontáneos
+        desdeHora: 9,           // solo de día: desde las 9am
+        hastaHora: 21           // hasta las 9pm
+    },
+
     // Cerebro de IA de L (comando !ia y todo lo demás)
     ia: {
         // Clave gratuita de Gemini: créala en https://aistudio.google.com/apikey

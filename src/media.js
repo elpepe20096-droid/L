@@ -128,7 +128,7 @@ async function responderErrorIA(msg, err) {
     if (err.message.includes('Falta la clave')) {
         await msg.reply('Mi cerebro de IA aún no está conectado. Felipe, pon la clave de Gemini en src/config.js (ia.claveApi).');
     } else {
-        await msg.reply('Mi cerebro falló un momento. Probabilidad de que funcione al reintentar: 82%. Inténtalo de nuevo.');
+        await msg.reply('Mi cerebro falló un momento. Inténtalo de nuevo en un momento.');
     }
 }
 
