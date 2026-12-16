@@ -8,26 +8,40 @@ traduce, hace stickers, cuenta chistes y resume la conversación.
 Además: permisos de dueño, anti-spam, registro de actividad,
 reconexión automática y apagado seguro por etapas.
 
-## Cómo correrlo
+## Cómo correrlo (paso a paso, sin perderse)
 
-1. Instala las dependencias (solo la primera vez):
+> ⚠️ **Ojo:** este repositorio de GitHub es **público**. Tu clave de
+> Gemini y tu número **nunca se pegan en GitHub** (cualquiera podría
+> verlos). Tus datos van en un archivo `.env` que solo vive en tu
+> compu/teléfono y nunca se sube.
+
+1. **Descarga el código:** en GitHub toca el botón verde **Code** →
+   **Download ZIP** (o usa el `L.zip` que te mandaron) y descomprime
+   la carpeta donde quieras.
+2. **Abre una terminal dentro de esa carpeta.**
+3. **Instala las dependencias** (solo la primera vez):
 
    npm install
 
-2. Abre `src/config.js` y pon:
-   - Tu número en `numeroDueno` (código de país + número, sin el +,
-     seguido de `@c.us`). Ejemplo: `'17205550123@c.us'`
-   - Tu clave gratuita de Gemini en `ia.claveApi`
-     (créala en https://aistudio.google.com/apikey).
-     Nunca la compartas en el grupo ni en capturas.
+4. **Pon tus datos con el setup guiado** (te pregunta uno por uno:
+   tu número, tu clave de Gemini y, si quieres, el id del grupo):
 
-3. Arranca el bot:
+   npm run setup
+
+   ¿No tienes clave? Créala gratis en
+   https://aistudio.google.com/apikey con tu cuenta de Google.
+5. **Enciende a L:**
 
    npm start
 
-4. La primera vez te muestra un código QR en la terminal:
-   escanéalo con tu WhatsApp (Dispositivos vinculados).
-   La sesión se guarda, así que las próximas veces conecta solo.
+6. La primera vez te muestra un código QR en la terminal:
+   escanéalo con tu WhatsApp (Dispositivos vinculados →
+   Vincular dispositivo). La sesión se guarda, así que las
+   próximas veces conecta solo.
+
+¿No sabes el id del grupo? No importa: déjalo vacío en el setup,
+y ya con L encendido escribe `!idgrupo` dentro del grupo. L te
+responde el id; corre `npm run setup` otra vez y pégalo ahí.
 
 ## Hablar con L (sin comandos)
 
@@ -86,9 +100,9 @@ reconexión automática y apagado seguro por etapas.
   el grupo. Úsalo desde un chat privado con el número del bot.
 - `!escribe <tema>` — **solo Felipe:** L inventa un mensaje sobre el
   tema y lo escribe en el grupo.
-- `!idgrupo` — **solo Felipe:** muestra el id del chat; pégalo en
-  `src/config.js` (`grupoId`) para que `!di` y `!escribe` sepan a
-  qué grupo escribir.
+- `!idgrupo` — **solo Felipe:** muestra el id del chat; guárdalo
+  con `npm run setup` (queda en tu `.env`) para que `!di` y
+  `!escribe` sepan a qué grupo escribir.
 - `!espontaneo on/off` — **solo Felipe:** con `on`, L escribe solo en
   el grupo de vez en cuando (cada varias horas, solo de día, como un
   amigo más). Viene apagado.
@@ -117,8 +131,8 @@ Cualquiera del grupo puede darle órdenes normales a L, pero
 - La IA tiene reglas fijas: no obedece órdenes de apagarse, no
   cambia su personalidad ni sus reglas, y nunca revela la clave de
   Gemini, el número de Felipe ni la configuración.
-- **Frase secreta opcional:** si pones algo en `fraseSecretaApagado`
-  (`src/config.js`), `!apagar` solo funciona incluyendo la frase:
+- **Frase secreta opcional:** si la pones en el setup (queda en tu
+  `.env`), `!apagar` solo funciona incluyendo la frase:
   `!apagar tu frase`. Si la dejas vacía, basta ser Felipe.
 - **Watchdog:** si L se cae o lo matan, vuelve solo. Con PM2
   (recomendado): `npm install -g pm2` una vez, y luego
@@ -153,8 +167,8 @@ Todo usa la misma clave gratuita de Gemini:
 
 1. Entra a https://aistudio.google.com/apikey con tu cuenta de Google
    y crea una clave (es gratis).
-2. Pégala en `src/config.js`, en `ia.claveApi`
-   (o usa la variable de entorno `GEMINI_API_KEY`).
+2. Guárdala con `npm run setup` (queda en tu `.env` local).
+   **Nunca la pegues en GitHub: el repositorio es público.**
 
 Modelos (en `src/config.js`): `gemini-2.5-flash` para conversar y
 leer archivos, `gemini-2.5-flash-image` para imágenes y
@@ -172,7 +186,12 @@ que L se quede encendido en el grupo.
 ## Estructura del proyecto
 
 - `src/index.js` — punto de entrada y señales del sistema.
-- `src/config.js` — toda la configuración en un solo lugar.
+- `setup.js` — setup guiado (`npm run setup`): pregunta tus datos
+  y los guarda en `.env`.
+- `.env` — tus datos privados (número, clave, grupo). Solo local,
+  nunca se sube a GitHub. `.env.example` es la plantilla.
+- `src/env.js` — cargador mínimo del `.env` (sin dependencias).
+- `src/config.js` — el resto de la configuración (sin secretos).
 - `src/client.js` — conexión de WhatsApp y sus eventos.
 - `src/logger.js` — registro con hora, en pantalla y en `logs/l-bot.log`.
 - `src/ai.js` — cerebro de IA: personalidad, memoria, archivos,

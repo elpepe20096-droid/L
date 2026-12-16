@@ -3,7 +3,20 @@
 /**
  * Configuración central de L.
  * Edita aquí el comportamiento del bot sin tocar el resto del código.
+ *
+ * ⚠️ Tus datos privados (clave de Gemini, tu número, id del grupo,
+ * frase secreta) NO van aquí: van en el archivo .env de la raíz,
+ * que solo vive en tu compu/teléfono. El repositorio de GitHub es
+ * PÚBLICO: nunca pegues tu clave ni tu número en GitHub.
+ * Lo fácil: corre `npm run setup` y te pregunta todo paso a paso.
  */
+require('./env'); // carga el .env local en process.env
+
+/** "17205550123", "+1 720 555 0123" o "17205550123@c.us" -> "17205550123@c.us" */
+function numeroWhatsApp(valor) {
+    const digitos = String(valor || '').replace(/\D/g, '');
+    return digitos ? `${digitos}@c.us` : 'TU_NUMERO@c.us';
+}
 module.exports = {
     // Nombre del bot
     nombre: 'L',
@@ -11,10 +24,9 @@ module.exports = {
     // Prefijo de los comandos. Ejemplo: !ping, !ayuda, !apagar
     prefijo: '!',
 
-    // Tu número de WhatsApp con código de país, sin el +, seguido de @c.us
-    // Ejemplo: '17205550123@c.us'
+    // Tu número de WhatsApp: se lee del .env (NUMERO_DUENO).
     // Solo este número puede usar comandos de administrador como !apagar.
-    numeroDueno: 'TU_NUMERO@c.us',
+    numeroDueno: numeroWhatsApp(process.env.NUMERO_DUENO),
 
     // Apagado automático al abrir: si lo pones en true, L se apaga solo
     // apenas conecta, después de los segundos indicados.
@@ -36,10 +48,10 @@ module.exports = {
         alertaCadaMs: 300000    // máximo una alerta por persona cada 5 minutos
     },
 
-    // Frase secreta OPCIONAL para apagar: si escribes una frase aquí,
-    // !apagar solo funciona si la incluyes. Ejemplo: !apagar mi frase
-    // Si la dejas vacía (''), basta con que seas tú. No la compartas.
-    fraseSecretaApagado: '',
+    // Frase secreta OPCIONAL para apagar (del .env:
+    // FRASE_SECRETA_APAGADO): si la pones, !apagar solo funciona
+    // incluyéndola. Ejemplo: !apagar mi frase. Vacía = basta ser tú.
+    fraseSecretaApagado: process.env.FRASE_SECRETA_APAGADO || '',
 
     // Tiempo de espera entre comandos por persona, en milisegundos (anti-spam)
     enfriamientoMs: 2000,
@@ -70,9 +82,9 @@ module.exports = {
     },
 
     // Grupo donde L escribe cuando Felipe se lo ordena (!di, !escribe).
-    // Para saber el id: escribe !idgrupo dentro del grupo y pega aquí
-    // lo que L responda. Ejemplo: '120363012345678901@g.us'
-    grupoId: '',
+    // Se lee del .env (GRUPO_ID). Para saber el id: escribe
+    // !idgrupo dentro del grupo y ponlo en tu .env.
+    grupoId: process.env.GRUPO_ID || '',
 
     // Modo espontáneo: si Felipe lo activa con !espontaneo on, L
     // escribe solo en el grupo de vez en cuando (muy de vez en cuando).
@@ -98,10 +110,10 @@ module.exports = {
 
     // Cerebro de IA de L (comando !ia y todo lo demás)
     ia: {
-        // Clave gratuita de Gemini: créala en https://aistudio.google.com/apikey
-        // Pégala aquí o usa la variable de entorno GEMINI_API_KEY.
-        // Nunca la compartas en el grupo.
-        claveApi: 'TU_CLAVE_DE_GEMINI',
+        // Clave gratuita de Gemini: se lee del .env (GEMINI_API_KEY).
+        // Créala en https://aistudio.google.com/apikey y ponla con
+        // `npm run setup`. Nunca la pegues en GitHub ni en el grupo.
+        claveApi: process.env.GEMINI_API_KEY || 'TU_CLAVE_DE_GEMINI',
         // Conversación, archivos, traducción, canciones, chistes, resumen
         modelo: 'gemini-2.5-flash',
         // Generación de imágenes (!imagen), con la misma clave

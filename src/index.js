@@ -14,7 +14,7 @@ async function main() {
     logger.info(`Iniciando a ${config.nombre}...`);
 
     if (config.numeroDueno === 'TU_NUMERO@c.us') {
-        logger.warn('Recuerda poner tu número en src/config.js (numeroDueno) para poder usar !apagar.');
+        logger.warn('Falta tu número: corre `npm run setup` para guardar tus datos en el .env local.');
     }
 
     const { client, apagado } = crearCliente();
