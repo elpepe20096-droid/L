@@ -3,7 +3,9 @@
 const config = require('../config');
 const logger = require('../logger');
 const comandos = require('../commands');
-const { preguntar } = require('../ai');
+const { preguntar, analizarArchivo, recordar } = require('../ai');
+const { nombreDe, tamanoMB, quizasSticker, responderErrorIA } = require('../media');
+const { enviarImagenGenerada } = require('../commands/imagen');
 
 // Último comando por persona, para el anti-spam
 const ultimoUso = new Map();
@@ -22,11 +24,27 @@ function esDueno(msg) {
     return msg.fromMe === true || remitenteDe(msg) === config.numeroDueno;
 }
 
+/** Anti-spam: true si la persona puede usar a L ahora. */
+function puedeUsar(msg) {
+    const remitente = remitenteDe(msg);
+    const ahora = Date.now();
+    const anterior = ultimoUso.get(remitente) || 0;
+    if (ahora - anterior < config.enfriamientoMs) return false;
+    ultimoUso.set(remitente, ahora);
+    return true;
+}
+
+const NOMBRAN_A_L = /(^|[\s,;:¡!¿?@])L(?=$|[\s,;:¡!¿?.])/i;
+// "L, mándame una imagen de un gato" / "L dibuja un robot"
+const PIDE_IMAGEN = /\b(imagen|foto|dibujo|dibuja|dibújame|genera|mándame|mandame|envíame|enviame|hazme|crea)\b[^.]*\b(imagen|foto|dibujo)\b|\bdibuja\b/i;
+
 /**
  * Procesa cada mensaje entrante:
  * - Archivo de apagado enviado por el dueño -> apagado seguro.
+ * - Archivo con texto que nombra a L -> L lo lee (nunca lo ejecuta).
+ * - Si nombran a L -> responde con su IA (o manda una imagen si la piden).
  * - Comandos con prefijo -> se ejecutan con permisos y anti-spam.
- * Todo lo demás se ignora en silencio.
+ * - Reacciona 😂 a mensajes muy graciosos.
  */
 async function manejarMensaje(client, msg, apagado) {
     if (apagado.estaApagando) return;
@@ -34,6 +52,8 @@ async function manejarMensaje(client, msg, apagado) {
     // Así L no se responde a sí mismo ni entra en bucle con su IA.
     if (msg.fromMe && !(msg.body || '').trim().startsWith(config.prefijo)
         && !msg.hasMedia) return;
+
+    const texto = (msg.body || '').trim();
 
     // Archivo de apagado (solo si lo envía el dueño)
     if (msg.hasMedia && esDueno(msg)) {
@@ -50,34 +70,61 @@ async function manejarMensaje(client, msg, apagado) {
         }
     }
 
-    const texto = (msg.body || '').trim();
-
-    // Como Alonzo/Fredi: si en el grupo nombran a L, L responde con su IA.
-    // Ejemplos: "L, ¿qué opinas?", "oye L", "pregúntale a L".
-    const nombranAL = /(^|[\s,;:¡!¿?@])L(?=$|[\s,;:¡!¿?.])/i.test(texto);
-    if (!msg.fromMe && !texto.startsWith(config.prefijo) && nombranAL) {
-        const remitente = remitenteDe(msg);
-        const ahora = Date.now();
-        const anterior = ultimoUso.get(remitente) || 0;
-        if (ahora - anterior < config.enfriamientoMs) return;
-        ultimoUso.set(remitente, ahora);
-        const contacto = await msg.getContact().catch(() => null);
-        const nombre = contacto?.pushname || contacto?.name || 'Alguien';
+    // Archivo acompañado de texto que nombra a L (y no es un comando):
+    // L lo abre y lo lee. Ejemplo: foto con texto "L, ¿qué dice aquí?"
+    if (msg.hasMedia && !msg.fromMe && !texto.startsWith(config.prefijo) && NOMBRAN_A_L.test(texto)) {
+        if (!puedeUsar(msg)) return;
         try {
-            const respuesta = await preguntar(msg.from, nombre, texto);
+            const media = await msg.downloadMedia();
+            if (!media) return;
+            if (tamanoMB(media) > config.maxArchivoMB) {
+                await msg.reply(`Ese archivo pesa más de ${config.maxArchivoMB} MB. Mándame uno más ligero y lo leo al instante.`);
+                return;
+            }
+            const nombre = await nombreDe(msg);
+            const respuesta = await analizarArchivo(msg.from, nombre, media, texto);
             await msg.reply(respuesta);
         } catch (err) {
-            logger.error(`${config.nombre} (IA): ${err.message}`);
-            if (err.message.includes('Falta la clave')) {
-                await msg.reply('Mi cerebro de IA aún no está conectado. Felipe, pon la clave de Gemini en config.js.');
-            } else {
-                await msg.reply('Mi cerebro falló un momento. Inténtalo de nuevo.');
-            }
+            await responderErrorIA(msg, err);
         }
         return;
     }
 
-    if (!texto.startsWith(config.prefijo)) return;
+    // Como Alonzo/Fredi: si en el grupo nombran a L, L responde con su IA.
+    // Ejemplos: "L, ¿qué opinas?", "oye L", "L, mándame una imagen de un gato".
+    if (!msg.fromMe && !texto.startsWith(config.prefijo) && NOMBRAN_A_L.test(texto)) {
+        if (!puedeUsar(msg)) return;
+        try {
+            if (PIDE_IMAGEN.test(texto)) {
+                const descripcion = texto
+                    .replace(NOMBRAN_A_L, ' ')
+                    .replace(/\b(mándame|mandame|envíame|enviame|hazme|genera|crea|dibuja|dibújame|una|un|imagen|foto|dibujo|de)\b/gi, ' ')
+                    .replace(/\s+/g, ' ')
+                    .trim();
+                await enviarImagenGenerada(msg, descripcion || texto);
+                return;
+            }
+            const nombre = await nombreDe(msg);
+            const respuesta = await preguntar(msg.from, nombre, texto);
+            await msg.reply(respuesta);
+            await quizasSticker(msg);
+        } catch (err) {
+            await responderErrorIA(msg, err);
+        }
+        return;
+    }
+
+    if (!texto.startsWith(config.prefijo)) {
+        // Memoria para contexto y !resumen + reacción a lo gracioso.
+        if (!msg.fromMe && texto) {
+            const nombre = await nombreDe(msg).catch(() => 'Alguien');
+            recordar(msg.from, 'usuario', `${nombre}: ${texto}`);
+            if (config.reaccionar && /(😂|🤣|jajaja|jsjsjs)/i.test(texto) && Math.random() < 0.5) {
+                await msg.react('😂').catch(() => {});
+            }
+        }
+        return;
+    }
 
     const [nombreCrudo, ...args] = texto.slice(config.prefijo.length).split(/\s+/);
     const comando = comandos.get((nombreCrudo || '').toLowerCase());
@@ -93,10 +140,7 @@ async function manejarMensaje(client, msg, apagado) {
     }
 
     // Anti-spam: un comando cada cierto tiempo por persona
-    const ahora = Date.now();
-    const anterior = ultimoUso.get(remitente) || 0;
-    if (ahora - anterior < config.enfriamientoMs) return;
-    ultimoUso.set(remitente, ahora);
+    if (!puedeUsar(msg)) return;
 
     contadorComandos++;
     logger.info(`${config.nombre}: comando ${config.prefijo}${comando.nombre} de ${remitente}.`);

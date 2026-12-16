@@ -7,10 +7,21 @@ const estado = require('./estado');
 const dado = require('./dado');
 const apagar = require('./apagar');
 const ia = require('./ia');
+const leer = require('./leer');
+const imagen = require('./imagen');
+const cancion = require('./cancion');
+const traducir = require('./traducir');
+const sticker = require('./sticker');
+const chiste = require('./chiste');
+const resumen = require('./resumen');
 
 /** Registro central de comandos: nombre -> comando. */
 const comandos = new Map();
-for (const comando of [ping, ayuda, info, estado, dado, apagar, ia]) {
+for (const comando of [
+    ping, ayuda, info, estado, dado, ia,
+    leer, imagen, cancion, traducir, sticker, chiste, resumen,
+    apagar
+]) {
     comandos.set(comando.nombre, comando);
 }
 

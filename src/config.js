@@ -33,12 +33,29 @@ module.exports = {
     reconectar: true,
     maxIntentosReconexion: 5,
 
-    // Cerebro de IA de L (comando !ia)
+    // Tamaño máximo de archivo que L lee con !leer (en MB)
+    maxArchivoMB: 15,
+
+    // Stickers: carpeta con imágenes tuyas que L puede mandar de vez
+    // en cuando al responder. Probabilidad por respuesta (0 a 1).
+    carpetaStickers: 'stickers',
+    probabilidadSticker: 0.08,
+
+    // Reacciones: L reacciona con 😂 a mensajes muy graciosos
+    reaccionar: true,
+
+    // Cerebro de IA de L (comando !ia y todo lo demás)
     ia: {
         // Clave gratuita de Gemini: créala en https://aistudio.google.com/apikey
         // Pégala aquí o usa la variable de entorno GEMINI_API_KEY.
         // Nunca la compartas en el grupo.
         claveApi: 'TU_CLAVE_DE_GEMINI',
-        modelo: 'gemini-2.5-flash'
+        // Conversación, archivos, traducción, canciones, chistes, resumen
+        modelo: 'gemini-2.5-flash',
+        // Generación de imágenes (!imagen), con la misma clave
+        modeloImagen: 'gemini-2.5-flash-image',
+        // Voz para cantar/leer la canción (!cancion), con la misma clave
+        modeloVoz: 'gemini-2.5-flash-preview-tts',
+        voz: 'Kore'
     }
 };

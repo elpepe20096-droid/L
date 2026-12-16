@@ -1,7 +1,10 @@
-# L — Bot de WhatsApp grado profesional
+# L — Bot de WhatsApp con IA
 
-Bot de WhatsApp con estructura de proyecto real: sistema de comandos,
-permisos de dueño, anti-spam, registro de actividad en archivo,
+L es un bot de WhatsApp con cerebro de IA (Gemini, gratis): conversa
+con humor seco estilo L de Death Note, responde en el idioma en que
+le escriban, lee archivos, genera y manda imágenes, crea canciones,
+traduce, hace stickers, cuenta chistes y resume la conversación.
+Además: permisos de dueño, anti-spam, registro de actividad,
 reconexión automática y apagado seguro por etapas.
 
 ## Cómo correrlo
@@ -10,9 +13,12 @@ reconexión automática y apagado seguro por etapas.
 
    npm install
 
-2. Abre `src/config.js` y pon tu número en `numeroDueno`
-   (código de país + número, sin el +, seguido de `@c.us`).
-   Ejemplo: `'17205550123@c.us'`
+2. Abre `src/config.js` y pon:
+   - Tu número en `numeroDueno` (código de país + número, sin el +,
+     seguido de `@c.us`). Ejemplo: `'17205550123@c.us'`
+   - Tu clave gratuita de Gemini en `ia.claveApi`
+     (créala en https://aistudio.google.com/apikey).
+     Nunca la compartas en el grupo ni en capturas.
 
 3. Arranca el bot:
 
@@ -22,6 +28,16 @@ reconexión automática y apagado seguro por etapas.
    escanéalo con tu WhatsApp (Dispositivos vinculados).
    La sesión se guarda, así que las próximas veces conecta solo.
 
+## Hablar con L (sin comandos)
+
+- Si en el grupo nombran a L, responde con su IA, con humor y en el
+  idioma de quien le escribió: "L, ¿qué opinas?", "oye L".
+- "L, mándame una imagen de un gato detective" — genera y manda la imagen.
+- Manda una foto, PDF o audio con texto que nombre a L
+  ("L, ¿qué dice aquí?") y L lo lee y responde.
+- L reacciona 😂 a mensajes muy graciosos y de vez en cuando
+  acompaña su respuesta con un sticker de la carpeta `stickers/`.
+
 ## Comandos
 
 - `!ping` — comprueba que L está vivo y mide la respuesta.
@@ -29,32 +45,56 @@ reconexión automática y apagado seguro por etapas.
 - `!info` — información sobre L.
 - `!estado` — tiempo encendido, memoria y comandos ejecutados.
 - `!dado` / `!dado 20` — lanza un dado.
-- `!ia <pregunta>` — habla con L: responde con su personalidad
-  y recuerda la conversación reciente del chat.
+- `!ia <pregunta>` — habla con L: personalidad, humor, cualquier
+  idioma y memoria de la conversación reciente.
+- `!leer` — lee un archivo: mándalo con `!leer` en el texto, o
+  responde a una foto/PDF/audio/texto con `!leer <pregunta>`.
+  L lo describe, resume o transcribe. Nunca ejecuta archivos.
+  Máximo 15 MB (configurable en `src/config.js`).
+- `!imagen <descripción>` — genera una imagen con IA y la manda al chat.
+- `!cancion <tema/estilo>` — crea una canción original: letra completa
+  y, si el modelo de voz de Gemini está disponible para tu clave,
+  también el audio cantado con voz de IA.
+- `!traducir <idioma> <texto>` — traduce a cualquier idioma.
+  También sirve respondiendo a un mensaje: `!traducir inglés`.
+- `!sticker` — convierte una imagen en sticker (enviada o citada),
+  o crea un sticker de texto: `!sticker qué buena jugada`.
+- `!chiste` / `!chiste de programadores` — L cuenta un chiste.
+- `!resumen` — resume la conversación reciente del chat.
 - `!apagar` — apaga a L de forma segura. **Solo el dueño.**
 
 También se apaga si el dueño le envía un archivo llamado `apagar.js`,
-como en tu código original, pero ahora protegido: si lo envía otra
+como en tu código original, pero protegido: si lo envía otra
 persona, L lo ignora.
 
-## Cerebro de IA (!ia)
+## Stickers propios
 
-L responde con IA usando la API gratuita de Gemini:
+Pon imágenes `.png`, `.jpg` o `.webp` tuyas (o libres de derechos)
+en la carpeta `stickers/` y L elegirá una de vez en cuando al
+responder. La probabilidad se ajusta en `src/config.js`
+(`probabilidadSticker`).
+
+## Cerebro de IA (Gemini)
+
+Todo usa la misma clave gratuita de Gemini:
 
 1. Entra a https://aistudio.google.com/apikey con tu cuenta de Google
    y crea una clave (es gratis).
-2. Pégala en `src/config.js`, en `ia.claveApi`.
-   Nunca la compartas en el grupo ni en capturas.
-3. En el chat escribe `!ia` seguido de tu pregunta.
+2. Pégala en `src/config.js`, en `ia.claveApi`
+   (o usa la variable de entorno `GEMINI_API_KEY`).
 
-L habla con su personalidad (calmado, deductivo, con probabilidades)
-y recuerda los últimos mensajes de cada chat.
+Modelos (en `src/config.js`): `gemini-2.5-flash` para conversar y
+leer archivos, `gemini-2.5-flash-image` para imágenes y
+`gemini-2.5-flash-preview-tts` para la voz de las canciones.
+Si tu clave todavía no tiene acceso a imágenes o voz, L avisa con un
+mensaje claro y el resto sigue funcionando.
 
 ## Apagado automático al abrir
 
 En `src/config.js` puedes activar `apagadoAutomaticoAlAbrir: true`
 para que L se apague solo apenas conecte, después de los segundos
-que pongas en `segundosAntesDeApagar`.
+que pongas en `segundosAntesDeApagar`. Viene **desactivado** para
+que L se quede encendido en el grupo.
 
 ## Estructura del proyecto
 
@@ -62,10 +102,14 @@ que pongas en `segundosAntesDeApagar`.
 - `src/config.js` — toda la configuración en un solo lugar.
 - `src/client.js` — conexión de WhatsApp y sus eventos.
 - `src/logger.js` — registro con hora, en pantalla y en `logs/l-bot.log`.
-- `src/ai.js` — cerebro de IA de L: personalidad y memoria por chat.
+- `src/ai.js` — cerebro de IA: personalidad, memoria, archivos,
+  imágenes, canciones, traducción, chistes y resúmenes.
+- `src/media.js` — descargar archivos, enviar media y stickers.
 - `src/commands/` — un archivo por comando, fácil de agregar más.
-- `src/handlers/messageHandler.js` — permisos, anti-spam y rutas de comandos.
+- `src/handlers/messageHandler.js` — permisos, anti-spam, respuestas
+  cuando nombran a L, lectura de archivos y reacciones.
 - `src/handlers/shutdown.js` — apagado profesional por etapas.
+- `stickers/` — tus imágenes para stickers espontáneos de L.
 
 ## Agregar un comando nuevo
 
@@ -90,6 +134,6 @@ separado del grupo necesitas otro número (otro teléfono o eSIM) en
 el grupo, y escanear el QR con ese número. En ese caso pon tu número
 personal en `numeroDueno` para que solo tú puedas usar `!apagar`.
 
-En esta versión el apagado automático al abrir viene **desactivado**
-(`apagadoAutomaticoAlAbrir: false`), para que L se quede encendido
-en el grupo. Si lo quieres de vuelta, ponlo en `true`.
+Nota: whatsapp-web.js es una librería no oficial; WhatsApp puede
+limitar o banear el número del bot si se usa para spam. Úsalo con
+tu grupo de amigos y sin abusar.
