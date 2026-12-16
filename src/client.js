@@ -57,14 +57,14 @@ function crearCliente() {
         logger.warn(`${config.nombre} desconectado: ${reason}`);
 
         if (!config.reconectar || apagado.estaApagando) {
-            await apagado.apagar('desconexión');
+            await apagado.apagar('desconexión', 1);
             return;
         }
 
         intentosReconexion++;
         if (intentosReconexion > config.maxIntentosReconexion) {
             logger.error(`${config.nombre}: se acabaron los intentos de reconexión.`);
-            await apagado.apagar('sin reconexión');
+            await apagado.apagar('sin reconexión', 1);
             return;
         }
 

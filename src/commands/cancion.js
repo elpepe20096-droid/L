@@ -27,7 +27,7 @@ module.exports = {
         // Audio con la voz de Gemini, misma clave. Si el modelo de voz
         // no está disponible, la letra ya quedó enviada y avisamos claro.
         try {
-            const audio = await textoAVoz(letra);
+            const audio = await textoAVoz(letra, { estilo: 'Lee esto con ritmo y energía, como cantando suave, en el idioma del texto:', filename: 'cancion-de-L.wav' });
             await enviarMedia(msg, audio, { caption: '🎤 L cantando (voz de IA)' });
         } catch (err) {
             logger.warn(`${config.nombre} (canción): sin audio: ${err.message}`);

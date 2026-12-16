@@ -47,6 +47,18 @@ async function enviarMedia(msg, media, opciones = {}) {
     return msg.reply(adjunto, undefined, opciones);
 }
 
+/** Envía un audio como nota de voz (PTT); si WhatsApp no lo acepta
+ *  en ese formato, lo manda como archivo de audio normal. */
+async function enviarAudioVoz(msg, media) {
+    const adjunto = new MessageMedia(media.mimetype, media.data, media.filename);
+    try {
+        return await msg.reply(adjunto, undefined, { sendAudioAsVoice: true });
+    } catch (err) {
+        logger.warn(`${config.nombre}: nota de voz rechazada (${err.message}), va como audio.`);
+        return msg.reply(adjunto);
+    }
+}
+
 /** Envía una imagen como sticker de WhatsApp. */
 async function enviarSticker(msg, media) {
     const adjunto = new MessageMedia(media.mimetype, media.data, media.filename);
@@ -137,6 +149,7 @@ module.exports = {
     obtenerMedia,
     tamanoMB,
     enviarMedia,
+    enviarAudioVoz,
     enviarSticker,
     stickerDeTexto,
     quizasSticker,

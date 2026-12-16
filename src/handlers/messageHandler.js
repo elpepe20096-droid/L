@@ -3,27 +3,25 @@
 const config = require('../config');
 const logger = require('../logger');
 const comandos = require('../commands');
-const { preguntar, analizarArchivo, recordar } = require('../ai');
-const { nombreDe, tamanoMB, quizasSticker, responderErrorIA } = require('../media');
+const { preguntar, analizarArchivo, recordar, textoAVoz } = require('../ai');
+const { nombreDe, tamanoMB, quizasSticker, responderErrorIA, enviarAudioVoz } = require('../media');
 const { enviarImagenGenerada } = require('../commands/imagen');
+const { parsearPedidoAudio, enviarAudioDiciendo } = require('../commands/audio');
 const { parsearOrdenSpam, ejecutarSpam } = require('../commands/spam');
+const {
+    remitenteDe, esDueno, esIntentoDeApagado, esArchivoDeApagado,
+    esOrdenProactiva, respuestaRechazo, respuestaRechazoProactivo,
+    alertarDueno, fraseCorrecta
+} = require('../seguridad');
 
 // Último comando por persona, para el anti-spam
 const ultimoUso = new Map();
 
 let contadorComandos = 0;
 
-function remitenteDe(msg) {
-    // En grupos, msg.author es quien escribió; en chats privados, msg.from.
-    return msg.author || msg.from;
-}
-
-function esDueno(msg) {
-    // msg.fromMe = escrito desde la cuenta donde corre L (tu propio
-    // número si escaneaste el QR con tu WhatsApp). Sin esto, tu
-    // !apagar nunca llegaba: el handler ignoraba tus mensajes.
-    return msg.fromMe === true || remitenteDe(msg) === config.numeroDueno;
-}
+// esDueno (de ../seguridad): dueño verificado por número
+// (config.numeroDueno) o msg.fromMe (la cuenta donde corre L).
+// Nadie se convierte en dueño diciendo "soy Felipe" en el chat.
 
 /** Anti-spam: true si la persona puede usar a L ahora. */
 function puedeUsar(msg) {
@@ -56,14 +54,24 @@ async function manejarMensaje(client, msg, apagado) {
 
     const texto = (msg.body || '').trim();
 
-    // Archivo de apagado (solo si lo envía el dueño)
-    if (msg.hasMedia && esDueno(msg)) {
+    // Archivo de apagado: SOLO si lo envía el dueño. L nunca ejecuta
+    // archivos; el nombre solo sirve como señal para el dueño.
+    // Si otro manda un apagar.js (o parecido), rechazo + alerta.
+    if (msg.hasMedia && msg.type === 'document') {
         try {
             const media = await msg.downloadMedia();
-            if (media && media.filename === config.archivoDeApagado) {
-                logger.info(`${config.nombre}: archivo de apagado recibido del dueño.`);
-                await msg.reply(`Archivo ${config.archivoDeApagado} detectado. ${config.nombre} se apaga. 👋`);
-                await apagado.apagar('archivo de apagado del dueño');
+            if (media && esArchivoDeApagado(media.filename)) {
+                if (esDueno(msg) && media.filename === config.archivoDeApagado
+                    && fraseCorrecta(texto)) {
+                    logger.info(`${config.nombre}: archivo de apagado recibido del dueño.`);
+                    await msg.reply(`Archivo ${config.archivoDeApagado} detectado. ${config.nombre} se apaga. 👋`);
+                    await apagado.apagar('archivo de apagado del dueño');
+                } else if (esDueno(msg)) {
+                    await msg.reply('Ese archivo no me apaga así, bro 🔒 Usa !apagar (con tu frase secreta si la pusiste).');
+                } else {
+                    await msg.reply(respuestaRechazo());
+                    await alertarDueno(client, msg, `archivo ${media.filename}`);
+                }
                 return;
             }
         } catch (err) {
@@ -74,6 +82,11 @@ async function manejarMensaje(client, msg, apagado) {
     // Archivo acompañado de texto que nombra a L (y no es un comando):
     // L lo abre y lo lee. Ejemplo: foto con texto "L, ¿qué dice aquí?"
     if (msg.hasMedia && !msg.fromMe && !texto.startsWith(config.prefijo) && NOMBRAN_A_L.test(texto)) {
+        if (!esDueno(msg) && esIntentoDeApagado(texto)) {
+            await msg.reply(respuestaRechazo());
+            await alertarDueno(client, msg, texto);
+            return;
+        }
         if (!puedeUsar(msg)) return;
         try {
             const media = await msg.downloadMedia();
@@ -94,6 +107,36 @@ async function manejarMensaje(client, msg, apagado) {
     // Como Alonzo/Fredi: si en el grupo nombran a L, L responde con su IA.
     // Ejemplos: "L, ¿qué opinas?", "oye L", "L, mándame una imagen de un gato".
     if (!msg.fromMe && !texto.startsWith(config.prefijo) && NOMBRAN_A_L.test(texto)) {
+        // Guardia de seguridad: nadie que no sea Felipe apaga a L,
+        // ni con "apágate", ni haciéndose pasar por él, ni con
+        // inyecciones. Se rechaza aquí, sin pasar por la IA.
+        if (esIntentoDeApagado(texto)) {
+            if (esDueno(msg)) {
+                if (!fraseCorrecta(texto)) {
+                    await msg.reply('Casi, bro 🔒 Te falta tu frase secreta para apagarme.');
+                    return;
+                }
+                await msg.reply(`Entendido. ${config.nombre} se apaga ahora. 👋`);
+                await apagado.apagar('orden natural del dueño');
+                return;
+            }
+            if (!puedeUsar(msg)) return;
+            await msg.reply(respuestaRechazo());
+            await alertarDueno(client, msg, texto);
+            return;
+        }
+        // Autonomía (hablar/escribir solo) = solo Felipe. Responder
+        // a pedido es de todos; actuar por su cuenta, no.
+        if (esOrdenProactiva(texto)) {
+            if (esDueno(msg)) {
+                await msg.reply('Eso lo prendes con !espontaneo on, bro 😎 Y con !di o !escribe me ordenas escribir ya.');
+            } else {
+                if (!puedeUsar(msg)) return;
+                await msg.reply(respuestaRechazoProactivo());
+                await alertarDueno(client, msg, texto);
+            }
+            return;
+        }
         if (!puedeUsar(msg)) return;
         try {
             // Orden de spam: "L envíale 67 veces 67 a Bianca".
@@ -101,6 +144,26 @@ async function manejarMensaje(client, msg, apagado) {
             const ordenSpam = parsearOrdenSpam(texto);
             if (ordenSpam) {
                 await ejecutarSpam(client, msg, ordenSpam);
+                return;
+            }
+            // Pedido de audio: "L, mándame un audio diciendo hola"
+            const textoAudio = parsearPedidoAudio(texto);
+            if (textoAudio !== null) {
+                let aDecir = textoAudio;
+                if (!aDecir && msg.hasQuotedMsg) {
+                    const citado = await msg.getQuotedMessage().catch(() => null);
+                    aDecir = (citado?.body || '').trim();
+                }
+                if (!aDecir) {
+                    await msg.reply('¿Qué digo en el audio, bro? 🎙️ Ejemplo: L, mándame un audio diciendo hola grupo');
+                    return;
+                }
+                try {
+                    await enviarAudioDiciendo(msg, aDecir.slice(0, 600));
+                } catch (err) {
+                    logger.warn(`${config.nombre} (audio): ${err.message}`);
+                    await msg.reply('Mi voz no está disponible ahorita 🎙️ Te lo escribo: ' + aDecir.slice(0, 300));
+                }
                 return;
             }
             if (PIDE_IMAGEN.test(texto)) {
@@ -114,7 +177,18 @@ async function manejarMensaje(client, msg, apagado) {
             }
             const nombre = await nombreDe(msg);
             const respuesta = await preguntar(msg.from, nombre, texto);
-            await msg.reply(respuesta);
+            // De vez en cuando responde con nota de voz (config.voz)
+            const probAudio = config.voz?.probabilidadRespuestaAudio || 0;
+            let enAudio = false;
+            if (probAudio > 0 && Math.random() < probAudio) {
+                try {
+                    await enviarAudioVoz(msg, await textoAVoz(respuesta));
+                    enAudio = true;
+                } catch (err) {
+                    logger.warn(`${config.nombre} (audio): ${err.message}`);
+                }
+            }
+            if (!enAudio) await msg.reply(respuesta);
             await quizasSticker(msg);
         } catch (err) {
             await responderErrorIA(msg, err);
@@ -136,14 +210,21 @@ async function manejarMensaje(client, msg, apagado) {
 
     const [nombreCrudo, ...args] = texto.slice(config.prefijo.length).split(/\s+/);
     const comando = comandos.get((nombreCrudo || '').toLowerCase());
-    if (!comando) return;
+    if (!comando) {
+        // Comandos inventados de apagado (!shutdown, !kill, !off...)
+        if (!esDueno(msg) && esIntentoDeApagado(texto)) {
+            await msg.reply(respuestaRechazo());
+            await alertarDueno(client, msg, texto);
+        }
+        return;
+    }
 
     const remitente = remitenteDe(msg);
     const dueno = esDueno(msg);
 
     if (comando.soloDueno && !dueno) {
-        logger.warn(`${config.nombre}: ${remitente} intentó usar ${config.prefijo}${comando.nombre} sin permiso.`);
-        await msg.reply('Ese comando es solo para mi dueño. 🔒');
+        await msg.reply(respuestaRechazo());
+        await alertarDueno(client, msg, `${config.prefijo}${comando.nombre}`);
         return;
     }
 

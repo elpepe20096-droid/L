@@ -20,7 +20,9 @@ class GestorApagado {
         return this.apagando;
     }
 
-    async apagar(motivo) {
+    // codigo 0 = apagado intencional (dueño): el watchdog NO revive a L.
+    // codigo 1 = caída: el watchdog (PM2 / iniciar.sh) lo levanta de nuevo.
+    async apagar(motivo, codigo = 0) {
         if (this.apagando) return;
         this.apagando = true;
 
@@ -42,7 +44,7 @@ class GestorApagado {
 
         clearTimeout(salidaForzada);
         logger.info(`${config.nombre}: apagado completo.`);
-        process.exit(0);
+        process.exit(codigo);
     }
 }
 
