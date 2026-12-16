@@ -16,8 +16,14 @@ const espontaneo = require('./espontaneo');
 function crearCliente() {
     const client = new Client({
         authStrategy: new LocalAuth({ clientId: 'l-bot' }),
+        // La nube gratuita es lenta: sin esto la espera de inicio
+        // vence a los 30s ("Waiting failed: 30000ms exceeded").
+        authTimeoutMs: 180000,
+        qrMaxRetries: 0,
         puppeteer: {
             headless: true,
+            protocolTimeout: 180000,
+            timeout: 120000,
             // En la nube (Render/Docker) se usa el Chromium del sistema
             executablePath: process.env.PUPPETEER_EXECUTABLE_PATH || undefined,
             args: [
