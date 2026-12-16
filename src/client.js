@@ -14,8 +14,19 @@ const espontaneo = require('./espontaneo');
  * QR, autenticación, listo, desconexión (con reconexión) y mensajes.
  */
 function crearCliente() {
+    const numeroVinculacion = (config.numeroDueno || '').replace('@c.us', '');
+    const vincularConCodigo = process.env.VINCULAR_CON_CODIGO === '1'
+        && /^\d{10,15}$/.test(numeroVinculacion);
     const client = new Client({
         authStrategy: new LocalAuth({ clientId: 'l-bot' }),
+        // Forma oficial de la librería para vincular con código:
+        // sin esto, pedir el código a mano falla tras unos intentos.
+        ...(vincularConCodigo ? {
+            pairWithPhoneNumber: {
+                phoneNumber: numeroVinculacion,
+                showNotification: true
+            }
+        } : {}),
         // La nube gratuita es lenta: sin esto la espera de inicio
         // vence a los 30s ("Waiting failed: 30000ms exceeded").
         authTimeoutMs: 900000,
@@ -38,35 +49,18 @@ function crearCliente() {
     const apagado = new GestorApagado(client);
     let intentosReconexion = 0;
 
-    let codigoPedido = false;
-    client.on('qr', async (qr) => {
+    client.on('qr', (qr) => {
         qrcode.generate(qr, { small: true });
         logger.info(`${config.nombre}: escanea el código QR con tu WhatsApp.`);
+    });
 
-        // Vinculación con código: ideal si solo tienes el teléfono
-        // (no puedes escanear un QR que está en tu propia pantalla).
-        // En WhatsApp: Dispositivos vinculados -> Vincular dispositivo
-        // -> Vincular con el número de teléfono, y escribes el código.
-        const usarCodigo = process.env.VINCULAR_CON_CODIGO === '1';
-        const numero = (config.numeroDueno || '').replace('@c.us', '');
-        if (usarCodigo && !codigoPedido && /^\d{10,15}$/.test(numero)
-            && typeof client.requestPairingCode === 'function') {
-            codigoPedido = true;
-            try {
-                // WhatsApp rechaza pedir el código demasiado seguido
-                // o justo al salir el QR: esperar y pedir una vez.
-                const codigo = await client.requestPairingCode(numero);
-                logger.info('==================================================');
-                logger.info(`${config.nombre}: TU CÓDIGO DE VINCULACIÓN ES: ${codigo}`);
-                logger.info('En WhatsApp: Dispositivos vinculados -> Vincular');
-                logger.info('dispositivo -> Vincular con el número de teléfono.');
-                logger.info('==================================================');
-            } catch (err) {
-                logger.warn(`${config.nombre}: no se pudo pedir el código de vinculación: ${err && err.message ? err.message : err}`);
-                // Reintentar recién en un QR posterior, no en cada ciclo.
-                setTimeout(() => { codigoPedido = false; }, 90000);
-            }
-        }
+    // Código de vinculación (pairWithPhoneNumber): llega por evento.
+    client.on('code', (codigo) => {
+        logger.info('==================================================');
+        logger.info(`${config.nombre}: TU CÓDIGO DE VINCULACIÓN ES: ${codigo}`);
+        logger.info('En WhatsApp: Dispositivos vinculados -> Vincular');
+        logger.info('dispositivo -> Vincular con el número de teléfono.');
+        logger.info('==================================================');
     });
 
     client.on('authenticated', () => {
