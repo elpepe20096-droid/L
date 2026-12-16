@@ -3,16 +3,6 @@
 const test = require('node:test');
 const assert = require('node:assert');
 
-// Stub de whatsapp-web.js para cargar el handler sin instalar nada
-const Module = require('module');
-const cargarOriginal = Module._load;
-Module._load = function (pedido, ...resto) {
-    if (pedido === 'whatsapp-web.js') {
-        return { MessageMedia: class { constructor(m, d, f) { this.mimetype = m; this.data = d; this.filename = f; } } };
-    }
-    return cargarOriginal.call(this, pedido, ...resto);
-};
-
 const config = require('../src/config');
 config.numeroDueno = '17205550123@c.us'; // Felipe (de prueba)
 const seg = require('../src/seguridad');

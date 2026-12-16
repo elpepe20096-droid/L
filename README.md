@@ -261,6 +261,6 @@ separado del grupo necesitas otro número (otro teléfono o eSIM) en
 el grupo, y escanear el QR con ese número. En ese caso pon tu número
 personal en `numeroDueno` para que solo tú puedas usar `!apagar`.
 
-Nota: whatsapp-web.js es una librería no oficial; WhatsApp puede
+Nota: Baileys es una librería no oficial; WhatsApp puede
 limitar o banear el número del bot si se usa para spam. Úsalo con
 tu grupo de amigos y sin abusar.

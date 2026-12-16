@@ -1,17 +1,16 @@
 {
   "author": "Felipe",
   "dependencies": {
-    "qrcode-terminal": "^0.12.0",
-    "whatsapp-web.js": "^1.34.8"
+    "@whiskeysockets/baileys": "^7.2.3"
   },
-  "description": "L \u2014 Bot de WhatsApp con IA: conversa con humor en cualquier idioma, lee archivos, genera im\u00e1genes y canciones, traduce, hace stickers y m\u00e1s.",
+  "description": "L — Bot de WhatsApp con IA: conversa con humor en cualquier idioma, lee archivos, genera imágenes y canciones, traduce, hace stickers y más.",
   "engines": {
-    "node": ">=18.0.0"
+    "node": ">=20.0.0"
   },
   "keywords": [
     "whatsapp",
     "bot",
-    "whatsapp-web.js"
+    "baileys"
   ],
   "license": "MIT",
   "main": "src/index.js",
@@ -23,7 +22,7 @@
     "pm2": "pm2 start ecosystem.config.js",
     "setup": "node setup.js"
   },
-  "version": "2.4.1",
+  "version": "2.5.0",
   "optionalDependencies": {
     "sharp": "^0.33.5"
   }

@@ -160,7 +160,7 @@ async function preguntar(chatId, nombreRemitente, texto) {
 
 /**
  * Lee un archivo (imagen, PDF, audio, texto...) con Gemini multimodal.
- * media: { data (base64), mimetype, filename? } de whatsapp-web.js.
+ * media: { data (base64), mimetype, filename? } de WhatsApp.
  * Nunca ejecuta el archivo: solo lo analiza.
  */
 async function analizarArchivo(chatId, nombreRemitente, media, pregunta) {

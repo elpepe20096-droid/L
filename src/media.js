@@ -2,7 +2,6 @@
 
 const fs = require('fs');
 const path = require('path');
-const { MessageMedia } = require('whatsapp-web.js');
 const config = require('./config');
 const logger = require('./logger');
 
@@ -10,6 +9,34 @@ const logger = require('./logger');
  * Utilidades de archivos y stickers de L.
  * L lee archivos, pero NUNCA los ejecuta.
  */
+
+/**
+ * Media listo para enviar: { mimetype, data (base64), filename }.
+ * Antes venía de whatsapp-web.js; ahora es una clase local con la
+ * misma forma, que el adaptador de Baileys sabe enviar.
+ */
+class MessageMedia {
+    constructor(mimetype, data, filename) {
+        this.mimetype = mimetype;
+        this.data = data;
+        this.filename = filename;
+    }
+
+    static fromFilePath(ruta) {
+        const ext = path.extname(ruta).toLowerCase();
+        const mimetypes = {
+            '.png': 'image/png', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg',
+            '.webp': 'image/webp', '.gif': 'image/gif', '.mp4': 'video/mp4',
+            '.mp3': 'audio/mpeg', '.ogg': 'audio/ogg', '.wav': 'audio/wav',
+            '.pdf': 'application/pdf', '.txt': 'text/plain'
+        };
+        return new MessageMedia(
+            mimetypes[ext] || 'application/octet-stream',
+            fs.readFileSync(ruta).toString('base64'),
+            path.basename(ruta)
+        );
+    }
+}
 
 /** Nombre visible de quien escribió, para hablarle por su nombre. */
 async function nombreDe(msg) {
@@ -145,6 +172,7 @@ async function responderErrorIA(msg, err) {
 }
 
 module.exports = {
+    MessageMedia,
     nombreDe,
     obtenerMedia,
     tamanoMB,

@@ -1,6 +1,5 @@
 node_modules/
-.wwebjs_auth/
-.wwebjs_cache/
+.baileys_auth/
 logs/
 
 # Secretos locales: NUNCA subir a GitHub (repo público)
