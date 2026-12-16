@@ -43,6 +43,35 @@ reconexión automática y apagado seguro por etapas.
 y ya con L encendido escribe `!idgrupo` dentro del grupo. L te
 responde el id; corre `npm run setup` otra vez y pégalo ahí.
 
+## Desplegar en la nube desde el teléfono (sin compu)
+
+Si solo tienes el teléfono, L puede vivir en Render (gratis):
+
+1. Abre este enlace en el navegador del teléfono:
+   https://render.com/deploy?repo=https://github.com/elpepe20096-droid/L
+2. Crea tu cuenta gratis de Render **con GitHub** (el botón dice
+   "GitHub") y autoriza.
+3. Render te pide tus datos: `GEMINI_API_KEY` (tu clave de
+   https://aistudio.google.com/apikey), `NUMERO_DUENO` (tu número
+   con código de país, sin +, ejemplo `17205550123`), `GRUPO_ID`
+   (puedes dejarlo vacío por ahora) y `FRASE_SECRETA_APAGADO`
+   (opcional). Quedan guardados solo en Render, nunca en GitHub.
+4. Toca **Deploy** y espera a que termine de construir (unos minutos).
+5. Abre la pestaña **Logs** de tu servicio en Render. Ahí L imprime
+   **TU CÓDIGO DE VINCULACIÓN** (8 letras/números).
+6. En tu WhatsApp: **Dispositivos vinculados → Vincular dispositivo
+   → Vincular con el número de teléfono**, y escribe ese código.
+   No necesitas escanear ningún QR.
+7. Cuando en los Logs diga "conectado y listo", L ya está en tu
+   WhatsApp. Escríbele `!idgrupo` dentro del grupo para saber el id
+   y, si quieres, agrégalo en Render (Environment → `GRUPO_ID`).
+
+**Límites honestos del plan gratis:** Render duerme el servicio si
+nadie lo visita y lo reinicia de vez en cuando; como no hay disco
+permanente gratis, la sesión de WhatsApp puede perderse en un
+reinicio y tocará vincular otra vez con un código nuevo (pasos 5 y 6).
+Mientras está despierto, L responde normal.
+
 ## Hablar con L (sin comandos)
 
 - Si en el grupo nombran a L, responde con su IA, con humor y en el

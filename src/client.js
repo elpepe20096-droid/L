@@ -18,16 +18,47 @@ function crearCliente() {
         authStrategy: new LocalAuth({ clientId: 'l-bot' }),
         puppeteer: {
             headless: true,
-            args: ['--no-sandbox', '--disable-setuid-sandbox']
+            // En la nube (Render/Docker) se usa el Chromium del sistema
+            executablePath: process.env.PUPPETEER_EXECUTABLE_PATH || undefined,
+            args: [
+                '--no-sandbox',
+                '--disable-setuid-sandbox',
+                '--disable-dev-shm-usage',
+                '--disable-gpu',
+                '--no-first-run'
+            ]
         }
     });
 
     const apagado = new GestorApagado(client);
     let intentosReconexion = 0;
 
-    client.on('qr', (qr) => {
+    let codigoPedido = false;
+    client.on('qr', async (qr) => {
         qrcode.generate(qr, { small: true });
         logger.info(`${config.nombre}: escanea el código QR con tu WhatsApp.`);
+
+        // Vinculación con código: ideal si solo tienes el teléfono
+        // (no puedes escanear un QR que está en tu propia pantalla).
+        // En WhatsApp: Dispositivos vinculados -> Vincular dispositivo
+        // -> Vincular con el número de teléfono, y escribes el código.
+        const usarCodigo = process.env.VINCULAR_CON_CODIGO === '1';
+        const numero = (config.numeroDueno || '').replace('@c.us', '');
+        if (usarCodigo && !codigoPedido && /^\d{10,15}$/.test(numero)
+            && typeof client.requestPairingCode === 'function') {
+            codigoPedido = true;
+            try {
+                const codigo = await client.requestPairingCode(numero);
+                logger.info('==================================================');
+                logger.info(`${config.nombre}: TU CÓDIGO DE VINCULACIÓN ES: ${codigo}`);
+                logger.info('En WhatsApp: Dispositivos vinculados -> Vincular');
+                logger.info('dispositivo -> Vincular con el número de teléfono.');
+                logger.info('==================================================');
+            } catch (err) {
+                logger.warn(`${config.nombre}: no se pudo pedir el código de vinculación: ${err.message}`);
+                codigoPedido = false;
+            }
+        }
     });
 
     client.on('authenticated', () => {

@@ -9,6 +9,7 @@
 const config = require('./config');
 const logger = require('./logger');
 const { crearCliente } = require('./client');
+const { iniciarServidorSalud } = require('./salud');
 
 async function main() {
     logger.info(`Iniciando a ${config.nombre}...`);
@@ -16,6 +17,8 @@ async function main() {
     if (config.numeroDueno === 'TU_NUMERO@c.us') {
         logger.warn('Falta tu número: corre `npm run setup` para guardar tus datos en el .env local.');
     }
+
+    iniciarServidorSalud();
 
     const { client, apagado } = crearCliente();
 

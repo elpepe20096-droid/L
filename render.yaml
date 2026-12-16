@@ -1,0 +1,22 @@
+# Blueprint de Render: despliega a L con un toque desde el teléfono.
+# Enlace: https://render.com/deploy?repo=https://github.com/elpepe20096-droid/L
+services:
+  - type: web
+    name: l-bot
+    runtime: docker
+    plan: free
+    healthCheckPath: /
+    envVars:
+      # Render te pide estos datos al desplegar (sync: false).
+      # Quedan guardados solo en Render, nunca en GitHub.
+      - key: GEMINI_API_KEY
+        sync: false
+      - key: NUMERO_DUENO
+        sync: false
+      - key: GRUPO_ID
+        sync: false
+      - key: FRASE_SECRETA_APAGADO
+        sync: false
+      # Vincular WhatsApp con código (sin escanear QR), ideal desde el teléfono
+      - key: VINCULAR_CON_CODIGO
+        value: "1"
