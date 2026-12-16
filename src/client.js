@@ -30,6 +30,14 @@ function crearCliente() {
         // La nube gratuita es lenta: sin esto la espera de inicio
         // vence a los 30s ("Waiting failed: 30000ms exceeded").
         authTimeoutMs: 900000,
+        // WhatsApp Web cambió su página y la versión actual rompe
+        // la vinculación ("Error no controlado: t"): fijar una
+        // versión de WhatsApp Web que sí funciona.
+        webVersion: '2.3000.1056350660-alpha',
+        webVersionCache: {
+            type: 'remote',
+            remotePath: 'https://raw.githubusercontent.com/wppconnect-team/wa-version/main/html/{version}.html'
+        },
         puppeteer: {
             headless: true,
             protocolTimeout: 180000,
